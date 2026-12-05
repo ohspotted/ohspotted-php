@@ -49,7 +49,7 @@ final class ClientTest extends TestCase
     {
         putenv('OHSPOTTED_API_KEY=env-key');
         try {
-            (new Client(null, ['http_client' => $this->http]))->request('GET', '/account');
+            (new Client(null, ['http_client' => $this->http]))->request('GET', '/usage');
         } finally {
             putenv('OHSPOTTED_API_KEY');
         }
@@ -172,7 +172,7 @@ final class ClientTest extends TestCase
     {
         $this->http->respondWith(RecordingHttpClient::json(['error' => 'Invalid API Key'], 401));
         try {
-            $this->client->request('GET', '/account');
+            $this->client->request('GET', '/usage');
             self::fail('Expected ApiException');
         } catch (ApiException $exception) {
             self::assertSame(401, $exception->status);
@@ -186,7 +186,7 @@ final class ClientTest extends TestCase
     {
         $this->http->respondWith(new Response(502, [], 'Bad gateway'));
         try {
-            $this->client->request('GET', '/account');
+            $this->client->request('GET', '/usage');
             self::fail('Expected ApiException');
         } catch (ApiException $exception) {
             self::assertSame(502, $exception->status);
@@ -198,12 +198,12 @@ final class ClientTest extends TestCase
     {
         $this->http->failWith(new \RuntimeException('network down'));
         $this->expectException(TransportException::class);
-        $this->client->request('GET', '/account');
+        $this->client->request('GET', '/usage');
     }
 
     public function testJsonResponseType(): void
     {
-        $response = $this->client->request('GET', '/account');
+        $response = $this->client->request('GET', '/usage');
         self::assertInstanceOf(JsonResponse::class, $response);
     }
 
@@ -212,7 +212,7 @@ final class ClientTest extends TestCase
         $this->http->queue(RecordingHttpClient::json(['error' => 'busy'], 503));
         $this->http->queue(new Response(502, ['Retry-After' => '0', 'Content-Type' => 'application/json'], '{}'));
         $this->http->queue(RecordingHttpClient::json(['ok' => true]));
-        $response = $this->client->request('GET', '/account');
+        $response = $this->client->request('GET', '/usage');
         self::assertInstanceOf(JsonResponse::class, $response);
         self::assertCount(3, $this->http->requests);
     }
@@ -222,7 +222,7 @@ final class ClientTest extends TestCase
         $this->http->queue(new Response(429, ['Retry-After' => '0', 'Content-Type' => 'application/json'], '{"error":{"code":"rate_limited","message":"Too many requests"}}'));
         $this->http->respondWith(RecordingHttpClient::json(['ok' => true]));
         try {
-            $this->client->request('GET', '/account');
+            $this->client->request('GET', '/usage');
             self::fail('Expected ApiException');
         } catch (ApiException $exception) {
             self::assertSame(429, $exception->status);
@@ -236,20 +236,20 @@ final class ClientTest extends TestCase
         $client = new Client('k', ['http_client' => $this->http, 'retry_delay' => 0.001, 'max_retries' => 2]);
         $this->http->respondWith(RecordingHttpClient::json(['error' => 'busy'], 503));
         try {
-            $client->request('GET', '/account');
+            $client->request('GET', '/usage');
             self::fail('Expected ApiException');
         } catch (ApiException) {
         }
         self::assertCount(3, $this->http->requests);
         $this->http->respondWith(RecordingHttpClient::json(['error' => 'Payment required'], 402));
         try {
-            $client->request('GET', '/account');
+            $client->request('GET', '/usage');
         } catch (ApiException) {
         }
         self::assertCount(4, $this->http->requests);
         $this->http->respondWith(RecordingHttpClient::json([], 500));
         try {
-            $client->request('GET', '/account', [], new RequestOptions(maxRetries: 0));
+            $client->request('GET', '/usage', [], new RequestOptions(maxRetries: 0));
         } catch (ApiException) {
         }
         self::assertCount(5, $this->http->requests);
@@ -268,7 +268,7 @@ final class ClientTest extends TestCase
             $http->respondWith(RecordingHttpClient::json([]));
             $client = new Client('k', ['http_client' => $http, 'retry_delay' => 0.001]);
             try {
-                $client->request('GET', '/account');
+                $client->request('GET', '/usage');
             } catch (ApiException) {
             }
             self::assertCount($expected, $http->requests, $message);
@@ -281,7 +281,7 @@ final class ClientTest extends TestCase
         $http->queue(RecordingHttpClient::json(['error' => ['code' => 'no_credits', 'message' => 'No credits left']], 402));
         $client = new Client('k', ['http_client' => $http]);
         try {
-            $client->request('GET', '/account');
+            $client->request('GET', '/usage');
             self::fail('Expected an API error.');
         } catch (ApiException $error) {
             self::assertSame('No credits left', $error->errorMessage);

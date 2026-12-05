@@ -8,7 +8,7 @@ use OhSpotted\Client;
 
 $client = new Client(); // reads OHSPOTTED_API_KEY
 try {
-    $response = $client->request('GET', '/account');
+    $response = $client->request('GET', '/usage');
     if ($response instanceof OhSpotted\JsonResponse) {
         print_r($response->data);
     }
