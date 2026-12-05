@@ -35,16 +35,7 @@ final class Serializer
         \assert(\is_string($path));
 
         if ($method === 'POST' || $method === 'PATCH') {
-            // The API reads wait from the query string on POST /products/{id}/check.
-            $globals = [];
-            foreach ($pathTemplate === '/products/{id}/check' ? ['wait'] : [] as $name) {
-                if (\array_key_exists($name, $remaining)) {
-                    $globals[] = [$name, self::toWireString($name, $remaining[$name])];
-                    unset($remaining[$name]);
-                }
-            }
-
-            return [$path, $globals, $remaining];
+            return [$path, [], $remaining];
         }
         $pairs = [];
         foreach ($remaining as $name => $value) {

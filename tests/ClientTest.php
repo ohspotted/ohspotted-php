@@ -90,21 +90,19 @@ final class ClientTest extends TestCase
         self::assertSame('', $request->getUri()->getQuery());
     }
 
-    public function testWaitLocationDependsOnTheEndpoint(): void
+    public function testPostSendsParametersInTheBody(): void
     {
-        $this->client->request('POST', '/products/{id}/check', ['id' => 'p1', 'wait' => true]);
-        self::assertSame('wait=true', $this->http->requests[0]->getUri()->getQuery());
-        $this->client->request('POST', '/products', ['product' => 'B09DFCB66S', 'wait' => true]);
-        self::assertSame('', $this->http->requests[1]->getUri()->getQuery());
-        self::assertSame(['product' => 'B09DFCB66S', 'wait' => true], json_decode((string) $this->http->requests[1]->getBody(), true));
+        $this->client->request('POST', '/targets', ['url' => 'https://www.linkedin.com/company/linkedin']);
+        self::assertSame('', $this->http->requests[0]->getUri()->getQuery());
+        self::assertSame(['url' => 'https://www.linkedin.com/company/linkedin'], json_decode((string) $this->http->requests[0]->getBody(), true));
     }
 
     public function testPatchAndDelete(): void
     {
-        $this->client->request('PATCH', '/products/{id}', ['id' => 'p1', 'paused' => true]);
+        $this->client->request('PATCH', '/targets/{id}', ['id' => 'p1', 'paused' => true]);
         self::assertSame('PATCH', $this->http->requests[0]->getMethod());
         self::assertSame(['paused' => true], json_decode((string) $this->http->requests[0]->getBody(), true));
-        $this->client->request('DELETE', '/products/{id}', ['id' => 'p1']);
+        $this->client->request('DELETE', '/targets/{id}', ['id' => 'p1']);
         self::assertSame('DELETE', $this->http->requests[1]->getMethod());
         self::assertSame('', (string) $this->http->requests[1]->getBody());
     }
